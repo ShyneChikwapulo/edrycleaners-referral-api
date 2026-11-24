@@ -1,0 +1,28 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+
+from . import __version__
+from .db import init_db
+from .routers import admin
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(
+    title="E Dry Cleaners - Referral & Ambassador API",
+    version=__version__,
+    description="Attribution, commission ledger and payout reporting for brand ambassadors.",
+    lifespan=lifespan,
+)
+
+app.include_router(admin.router)
+
+
+@app.get("/health", tags=["meta"])
+def health():
+    return {"ok": True}
