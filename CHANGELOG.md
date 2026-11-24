@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Optional HMAC-SHA256 request signing (`X-Signature`) for state-changing app calls
+- API reference (`docs/API.md`), README quickstart and a portable demo script
+- GitHub Actions CI
+
 ## 0.1.0
 
 First working version.
