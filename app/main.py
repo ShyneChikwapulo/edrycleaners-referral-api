@@ -4,7 +4,7 @@ from fastapi import FastAPI
 
 from . import __version__
 from .db import init_db
-from .routers import admin, approvals, commissions, referrals, refunds
+from .routers import admin, approvals, commissions, referrals, refunds, reports
 
 
 @asynccontextmanager
@@ -25,6 +25,7 @@ app.include_router(referrals.router)
 app.include_router(approvals.router)
 app.include_router(commissions.router)
 app.include_router(refunds.router)
+app.include_router(reports.router)
 
 
 @app.get("/health", tags=["meta"])
