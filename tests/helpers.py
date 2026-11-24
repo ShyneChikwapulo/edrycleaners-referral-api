@@ -49,3 +49,9 @@ def order(client, order_ref, revenue, at, ref="prov-1", rtype="provider"):
 def refund(client, order_ref, ref="prov-1", rtype="provider", **extra):
     body = {"referee_type": rtype, "referee_ref": ref, "order_ref": order_ref, **extra}
     return client.post("/v1/events/order-refunded", json=body, headers=APP)
+
+
+def statement(client, amb, **params):
+    r = client.get("/v1/me/statement", params=params, headers={"X-Ambassador-Token": amb["dashboard_token"]})
+    assert r.status_code == 200, r.text
+    return r.json()
