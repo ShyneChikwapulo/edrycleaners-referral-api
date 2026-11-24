@@ -30,3 +30,8 @@ def default_window_months() -> int:
 def default_bounty_cents() -> int:
     """One-off payment per approved referral (the current offer is R100 = 10000 cents)."""
     return int(os.getenv("DEFAULT_BOUNTY_CENTS", "0"))
+
+
+def webhook_secret() -> str:
+    """If set, every state-changing app request must carry a valid X-Signature header."""
+    return os.getenv("WEBHOOK_SECRET", "")
