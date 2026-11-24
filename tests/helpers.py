@@ -35,3 +35,12 @@ def ledger_rows():
 
 def ledger_total():
     return sum(r["amount_cents"] for r in ledger_rows())
+
+
+def order(client, order_ref, revenue, at, ref="prov-1", rtype="provider"):
+    return client.post(
+        "/v1/events/order-completed",
+        json={"referee_type": rtype, "referee_ref": ref, "order_ref": order_ref,
+              "platform_revenue_cents": revenue, "completed_at": at},
+        headers=APP,
+    )
