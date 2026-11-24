@@ -13,3 +13,25 @@ def signup(client, code, ref="prov-1", rtype="provider", name=None):
     if name:
         body["referee_name"] = name
     return client.post("/v1/referrals", json=body, headers=APP)
+
+
+def approve(client, ref="prov-1", rtype="provider", at="2026-01-10T09:00:00Z"):
+    body = {"referee_type": rtype, "referee_ref": ref}
+    if at:
+        body["approved_at"] = at
+    return client.post("/v1/events/approved", json=body, headers=APP)
+
+
+def ledger_rows():
+    """Read the ledger straight from the test database."""
+    from app import db
+
+    conn = db.connect()
+    try:
+        return [dict(r) for r in conn.execute("SELECT * FROM ledger ORDER BY id")]
+    finally:
+        conn.close()
+
+
+def ledger_total():
+    return sum(r["amount_cents"] for r in ledger_rows())
