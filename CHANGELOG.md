@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.1.0
+
+First working version.
+
+- Ambassadors with unique referral codes and per-ambassador terms (commission rate, window, bounty)
+- Attribution of provider/driver signups (first touch wins, safe to retry)
+- Approval event: starts the commission window and pays the optional one-off bounty
+- Order events: commission as a share of E Dry's revenue, window enforced on the order date, refunds claw back
+- Monthly payout report (JSON/CSV) and a self-service ambassador statement
+- Append-only integer-cents ledger; every event is idempotent
