@@ -44,3 +44,8 @@ def order(client, order_ref, revenue, at, ref="prov-1", rtype="provider"):
               "platform_revenue_cents": revenue, "completed_at": at},
         headers=APP,
     )
+
+
+def refund(client, order_ref, ref="prov-1", rtype="provider", **extra):
+    body = {"referee_type": rtype, "referee_ref": ref, "order_ref": order_ref, **extra}
+    return client.post("/v1/events/order-refunded", json=body, headers=APP)
