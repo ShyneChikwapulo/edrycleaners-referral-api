@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "data": "synthetic",
+    "app_commit": "83e4142",
+    "app_dirty": false,
+    "python": "3.12.4",
+    "os": "macOS-10.16-x86_64-i386-64bit",
+    "cpus": 4,
+    "workers": 8,
+    "seed": 42
+  },
+  "results": [
+    {
+      "scenario": "control",
+      "faults": {},
+      "deliveries": 2480,
+      "partners": 500,
+      "partners_wrong": 0,
+      "overpaid_cents": 0,
+      "underpaid_cents": 0,
+      "failed_responses": 0,
+      "events_per_second": 168.1,
+      "p50_ms": 43.37,
+      "p95_ms": 69.49,
+      "p99_ms": 150.07
+    },
+    {
+      "scenario": "duplicates",
+      "faults": {
+        "duplicate": 0.2
+      },
+      "deliveries": 2935,
+      "partners": 500,
+      "partners_wrong": 0,
+      "overpaid_cents": 0,
+      "underpaid_cents": 0,
+      "failed_responses": 0,
+      "events_per_second": 174.3,
+      "p50_ms": 43.38,
+      "p95_ms": 69.01,
+      "p99_ms": 97.56
+    },
+    {
+      "scenario": "reordered",
+      "faults": {
+        "reorder": 0.1
+      },
+      "deliveries": 2447,
+      "partners": 500,
+      "partners_wrong": 86,
+      "overpaid_cents": 22747,
+      "underpaid_cents": 41691,
+      "failed_responses": 0,
+      "events_per_second": 172.7,
+      "p50_ms": 43.89,
+      "p95_ms": 67.76,
+      "p99_ms": 114.43
+    },
+    {
+      "scenario": "multi_refund",
+      "faults": {
+        "multi": 1.0
+      },
+      "deliveries": 2928,
+      "partners": 500,
+      "partners_wrong": 341,
+      "overpaid_cents": 123303,
+      "underpaid_cents": 0,
+      "failed_responses": 0,
+      "events_per_second": 161.4,
+      "p50_ms": 44.95,
+      "p95_ms": 75.28,
+      "p99_ms": 152.91
+    },
+    {
+      "scenario": "mixed",
+      "faults": {
+        "duplicate": 0.2,
+        "reorder": 0.1,
+        "multi": 0.5
+      },
+      "deliveries": 3215,
+      "partners": 500,
+      "partners_wrong": 224,
+      "overpaid_cents": 65059,
+      "underpaid_cents": 32683,
+      "failed_responses": 0,
+      "events_per_second": 170.8,
+      "p50_ms": 43.74,
+      "p95_ms": 70.62,
+      "p99_ms": 116.91
+    }
+  ]
+}
