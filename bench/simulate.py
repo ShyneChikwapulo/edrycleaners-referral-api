@@ -3,13 +3,14 @@
 Each partner's events are sent in sequence and partners run concurrently, so disorder
 only happens where it is injected and balances are reproducible from the seed.
 """
-import argparse, json, os, platform, random, socket, subprocess, sys, tempfile, time
+import argparse, json, os, platform, random, socket, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
 
 from bench.oracle import expected_cents
+from bench.tmpdb import temporary_database
 
 BPS = 1000
 APP = {"X-API-Key": "bench-app"}
@@ -64,10 +65,15 @@ def pct(values, p):
 
 
 def run(name, faults, partners, workers, seed):
+    with temporary_database() as url:
+        return run_against(url, name, faults, partners, workers, seed)
+
+
+def run_against(url, name, faults, partners, workers, seed):
     rng = random.Random(f"{seed}-{name}")
     plans = [plan(rng, f"{name}-{i}", faults) for i in range(partners)]
     port = free_port()
-    env = {**os.environ, "REFERRAL_DB": str(Path(tempfile.mkdtemp()) / "bench.db"),
+    env = {**os.environ, "DATABASE_URL": url,
            "APP_API_KEY": "bench-app", "ADMIN_API_KEY": "bench-admin",
            "WEBHOOK_SECRET": "", "DEFAULT_BOUNTY_CENTS": "0"}
     server = subprocess.Popen(

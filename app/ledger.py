@@ -1,16 +1,17 @@
-import sqlite3
+from psycopg import Connection
 from datetime import datetime
 
-from .util import iso, month_of
+from .util import month_of
 
 
-def insert_entry(conn: sqlite3.Connection, ambassador_id: int, referral_id: int, kind: str,
+def insert_entry(conn: Connection, ambassador_id: int, referral_id: int, kind: str,
                  amount_cents: int, order_ref: str, when: datetime) -> bool:
     """Append a ledger row. Returns False if the identical entry already exists (safe retry)."""
     cur = conn.execute(
-        """INSERT OR IGNORE INTO ledger
+        """INSERT INTO ledger
            (ambassador_id, referral_id, kind, amount_cents, order_ref, occurred_at, payout_month)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
-        (ambassador_id, referral_id, kind, amount_cents, order_ref, iso(when), month_of(when)),
+           VALUES (%s, %s, %s, %s, %s, %s, %s)
+           ON CONFLICT (referral_id, kind, order_ref) DO NOTHING""",
+        (ambassador_id, referral_id, kind, amount_cents, order_ref, when, month_of(when)),
     )
     return cur.rowcount == 1

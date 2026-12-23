@@ -1,13 +1,11 @@
-import sqlite3
-
+import psycopg
 import pytest
 
 from app import db
 
 
 @pytest.fixture()
-def conn(tmp_path, monkeypatch):
-    monkeypatch.setenv("REFERRAL_DB", str(tmp_path / "t.db"))
+def conn(database):
     db.init_db()
     c = db.connect()
     yield c
@@ -16,7 +14,8 @@ def conn(tmp_path, monkeypatch):
 
 def test_init_db_creates_tables_and_is_repeatable(conn):
     db.init_db()  # second run must not fail
-    names = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    names = {r["name"] for r in conn.execute(
+        "SELECT tablename AS name FROM pg_tables WHERE schemaname = current_schema()")}
     assert {"ambassadors", "referrals", "ledger"} <= names
 
 
@@ -31,5 +30,5 @@ def test_ledger_rejects_duplicate_entries(conn):
     row = "INSERT INTO ledger (ambassador_id, referral_id, kind, amount_cents, order_ref, occurred_at, payout_month)" \
           " VALUES (1, 1, 'commission', 100, 'O1', 'now', '2026-01')"
     conn.execute(row)
-    with pytest.raises(sqlite3.IntegrityError):
+    with pytest.raises(psycopg.errors.UniqueViolation):
         conn.execute(row)
