@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Breaking:** runs on PostgreSQL; `DATABASE_URL` replaces `REFERRAL_DB`. SQLite data is not imported.
+- Versioned SQL migrations and pooled connections
+- Delivery fault simulator, independent commission oracle and recorded benchmarks
+
 ## 0.2.0
 
 - Optional HMAC-SHA256 request signing (`X-Signature`) for state-changing app calls

@@ -1,0 +1,18 @@
+# Local development only. The password is not a secret and must never be used elsewhere.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: referral
+      POSTGRES_PASSWORD: local-dev-only
+      POSTGRES_DB: referral
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U referral -d referral"]
+      interval: 2s
+      retries: 30
+volumes:
+  pgdata:

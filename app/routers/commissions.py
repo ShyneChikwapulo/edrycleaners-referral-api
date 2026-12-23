@@ -1,4 +1,4 @@
-import sqlite3
+from psycopg import Connection
 from datetime import datetime
 from typing import Optional
 
@@ -10,7 +10,7 @@ from ..ledger import insert_entry
 from ..repo import ambassador_by_id, referral_for
 from ..schemas import RefereeType
 from ..security import require_app
-from ..util import add_months, parse, to_utc
+from ..util import add_months, to_utc
 
 router = APIRouter(prefix="/v1/events", tags=["events"], dependencies=[Depends(require_app)])
 
@@ -24,7 +24,7 @@ class OrderCompletedIn(BaseModel):
 
 
 @router.post("/order-completed")
-def order_completed(body: OrderCompletedIn, conn: sqlite3.Connection = Depends(get_conn)):
+def order_completed(body: OrderCompletedIn, conn: Connection = Depends(get_conn)):
     """Send for EVERY completed order; only referred, approved partners earn the ambassador commission.
 
     Commission = platform_revenue_cents x the ambassador's rate, and only for orders completed inside
@@ -37,10 +37,10 @@ def order_completed(body: OrderCompletedIn, conn: sqlite3.Connection = Depends(g
         return {"outcome": "not_approved"}
     amb = ambassador_by_id(conn, ref["ambassador_id"])
     when = to_utc(body.completed_at)
-    approved_at = parse(ref["approved_at"])
+    approved_at = to_utc(ref["approved_at"])
     if when < approved_at or when > add_months(approved_at, amb["window_months"]):
         return {"outcome": "outside_window"}
     amount = body.platform_revenue_cents * amb["commission_bps"] // 10000
-    with conn:
+    with conn.transaction():
         created = insert_entry(conn, amb["id"], ref["id"], "commission", amount, body.order_ref, when)
     return {"outcome": "credited" if created else "duplicate", "commission_cents": amount}

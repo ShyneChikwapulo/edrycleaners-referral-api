@@ -26,3 +26,27 @@ FastAPI 0.165.0, one uvicorn 0.54.0 worker. Raw output is in `results/`.
 - Client and server share one laptop, and background load was not controlled.
 - Events for one partner are sent in sequence, so same-partner races are not measured.
 - Webhook signing is switched off during the run.
+
+## PostgreSQL port (same business rules)
+
+PostgreSQL 16 in Docker Desktop, app on the Mac, psycopg pool. Mixed scenario, median of 3 runs:
+
+| Database | Events/s | p50 ms | p95 ms | p99 ms |
+|---|---|---|---|---|
+| SQLite | 328.4 | 22.5 | 37.3 | 67.7 |
+| PostgreSQL | 169.2 | 44.3 | 72.7 | 116.9 |
+
+Wrong balances are identical in every scenario. **The port made this workload slower.**
+
+### Diagnosis (one run each, 200 partners, `results/diag-*`)
+
+| Senders | Database | Events/s | p50 ms | p95 ms |
+|---|---|---|---|---|
+| 1 | SQLite | 176.5 | 5.2 | 8.2 |
+| 1 | PostgreSQL | 82.7 | 11.6 | 16.6 |
+| 8 | SQLite | 137.9 | 42.5 | 156.5 |
+| 8 | PostgreSQL | 162.5 | 44.9 | 76.2 |
+
+A `SELECT 1` from the Mac took about 1.25 ms (measured by hand, raw output not kept). A commission
+event makes about five round trips, which is consistent with the 6.4 ms gap at one sender.
+The 8-sender SQLite run is far below the 3-run baseline, so that pair is not a reliable comparison.

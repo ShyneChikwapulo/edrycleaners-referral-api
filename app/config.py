@@ -2,8 +2,9 @@
 import os
 
 
-def db_path() -> str:
-    return os.getenv("REFERRAL_DB", "referral.db")
+def database_url() -> str:
+    """Defaults to the local docker-compose database."""
+    return os.getenv("DATABASE_URL", "postgresql://referral:local-dev-only@localhost:5433/referral")
 
 
 def app_api_key() -> str:
