@@ -12,6 +12,7 @@ Full reference: [docs/API.md](docs/API.md). Release notes: [CHANGELOG.md](CHANGE
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+docker compose up -d --wait                 # local PostgreSQL on port 5433
 
 python -m pytest -q                         # run the tests
 python -m uvicorn app.main:app --reload --port 8000   # start the API
@@ -24,14 +25,14 @@ curl http://localhost:8000/health
 ./demo.sh                                   # full walkthrough: ambassador -> signup -> approval -> orders -> payout
 ```
 
-Open <http://localhost:8000/docs> for the interactive docs. The SQLite file `referral.db` is created in
-the working directory (delete it to reset the demo).
+Open <http://localhost:8000/docs> for the interactive docs. Migrations run at startup;
+`docker compose down -v` deletes the local data.
 
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `REFERRAL_DB` | `referral.db` | SQLite file path |
+| `DATABASE_URL` | the local Docker database | PostgreSQL connection URL |
 | `APP_API_KEY` | `dev-app-key` | Key for the E Dry Cleaners backend |
 | `ADMIN_API_KEY` | `dev-admin-key` | Key for admin endpoints |
 | `WEBHOOK_SECRET` | unset | When set, app POSTs must be HMAC-signed |
@@ -47,7 +48,7 @@ The defaults for new ambassadors are negotiation placeholders, not recommendatio
 - A unique constraint on (referral, kind, order) makes every event idempotent at the database level.
 - First touch wins: a partner belongs to one ambassador for good.
 - Commission is a share of **E Dry's own revenue** on the order, so it can never exceed what the company earned.
-- The commission window is enforced on the order's date, so late webhooks still count correctly.
+- The commission window is enforced on the order's date.
 
 ## Branching and releases
 
@@ -56,7 +57,8 @@ Feature work happens on short-lived branches (`feat/...`, `docs/...`, `ci/...`, 
 
 ## Not done yet (before production)
 
-- Move SQLite to Postgres (the schema is plain SQL).
+- **Known accounting defects:** events that arrive out of order are dropped, and only one reversal per
+  order is recorded. Measured in [bench/README.md](bench/README.md).
 - Rate limiting, audit logging, key rotation.
 - An ambassador dashboard UI (`/v1/me/statement` already returns what it needs).
 - Fraud checks: self-referral and duplicate-business detection.
