@@ -31,7 +31,9 @@ Interactive docs are served by the app itself: `/docs` (Swagger UI) and `/openap
 | `X-Signature`, `X-Timestamp` | E Dry Cleaners backend | optional HMAC on state-changing app calls (see below) |
 
 Keys come from the environment (`APP_API_KEY`, `ADMIN_API_KEY`). The defaults (`dev-app-key`,
-`dev-admin-key`) are for local development only. Set real values before deploying.
+`dev-admin-key`) work only with `APP_ENV=development`. Otherwise the service refuses to start unless
+`APP_API_KEY`, `ADMIN_API_KEY` and `WEBHOOK_SECRET` are different, each at least 32 characters, and
+`DATABASE_URL` is set without the development password.
 
 ## Commission model
 

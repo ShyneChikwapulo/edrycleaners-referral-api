@@ -15,7 +15,7 @@ python -m pip install -r requirements-dev.txt
 docker compose up -d --wait                 # local PostgreSQL on port 5433
 
 python -m pytest -q                         # run the tests
-python -m uvicorn app.main:app --reload --port 8000   # start the API
+APP_ENV=development python -m uvicorn app.main:app --reload --port 8000   # start the API
 ```
 
 In a second terminal:
@@ -32,6 +32,7 @@ Open <http://localhost:8000/docs> for the interactive docs. Migrations run at st
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `APP_ENV` | unset | `development` allows the defaults below; otherwise real secrets are required |
 | `DATABASE_URL` | the local Docker database | PostgreSQL connection URL |
 | `APP_API_KEY` | `dev-app-key` | Key for the E Dry Cleaners backend |
 | `ADMIN_API_KEY` | `dev-admin-key` | Key for admin endpoints |

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # End-to-end walkthrough against a running server.
-#   terminal 1:  python -m uvicorn app.main:app --port 8000
+#   terminal 1:  APP_ENV=development python -m uvicorn app.main:app --port 8000
 #   terminal 2:  ./demo.sh
 # Works on macOS (bash 3.2, BSD tools) and Linux. Set WEBHOOK_SECRET on both sides to demo signing.
 set -euo pipefail
@@ -11,7 +11,7 @@ ADMIN_KEY=${ADMIN_API_KEY:-dev-admin-key}
 JSON='Content-Type: application/json'
 
 if ! curl -fs "$BASE/health" >/dev/null; then
-  echo "Can't reach $BASE. Start it first:  python -m uvicorn app.main:app --port 8000" >&2
+  echo "Can't reach $BASE. Start it first:  APP_ENV=development python -m uvicorn app.main:app --port 8000" >&2
   exit 1
 fi
 

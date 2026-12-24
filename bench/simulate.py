@@ -73,7 +73,7 @@ def run_against(url, name, faults, partners, workers, seed):
     rng = random.Random(f"{seed}-{name}")
     plans = [plan(rng, f"{name}-{i}", faults) for i in range(partners)]
     port = free_port()
-    env = {**os.environ, "DATABASE_URL": url,
+    env = {**os.environ, "DATABASE_URL": url, "APP_ENV": "development",
            "APP_API_KEY": "bench-app", "ADMIN_API_KEY": "bench-admin",
            "WEBHOOK_SECRET": "", "DEFAULT_BOUNTY_CENTS": "0"}
     server = subprocess.Popen(

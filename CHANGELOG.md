@@ -13,6 +13,7 @@
 - Payout runs: close a month, pay late entries in the next run, carry negative balances forward
 - **Breaking:** months use South African time; report totals are never negative and open months
   include earlier unpaid entries
+- **Breaking, security:** refuses to start without real secrets unless `APP_ENV=development`
 
 ## 0.2.0
 

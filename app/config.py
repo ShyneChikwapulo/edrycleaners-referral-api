@@ -1,6 +1,25 @@
 """Settings are read lazily from the environment so tests can override them."""
 import os
 
+SECRETS = ("APP_API_KEY", "ADMIN_API_KEY", "WEBHOOK_SECRET")
+MIN_SECRET_LENGTH = 32
+
+
+def check() -> None:
+    """Refuse to start with unsafe settings. Only APP_ENV=development allows the defaults."""
+    if os.getenv("APP_ENV") == "development":
+        return
+    problems = [f"{name} must be set to at least {MIN_SECRET_LENGTH} characters"
+                for name in SECRETS if len(os.getenv(name, "")) < MIN_SECRET_LENGTH]
+    used = [name for name in SECRETS if os.getenv(name)]
+    if len({os.getenv(name) for name in used}) < len(used):
+        problems.append(f"{', '.join(used)} must all differ")
+    url = os.getenv("DATABASE_URL", "")
+    if not url or "local-dev-only" in url:
+        problems.append("DATABASE_URL must be set, without the local development password")
+    if problems:  # names only: never put a value in an error or a log
+        raise RuntimeError("Refusing to start: " + "; ".join(problems))
+
 
 def database_url() -> str:
     """Defaults to the local docker-compose database."""
