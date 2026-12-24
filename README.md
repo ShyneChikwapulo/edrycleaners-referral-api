@@ -45,7 +45,8 @@ The defaults for new ambassadors are negotiation placeholders, not recommendatio
 ## Design
 
 - Integer cents everywhere. The ledger is append-only: corrections are new rows.
-- A unique constraint on (referral, kind, order) makes every event idempotent at the database level.
+- Every event is stored in an inbox and applied once, in one transaction that locks the partner's row.
+  Early events wait as `pending`.
 - First touch wins: a partner belongs to one ambassador for good.
 - Commission is a share of **E Dry's own revenue** on the order, so it can never exceed what the company earned.
 - The commission window is enforced on the order's date.
@@ -57,8 +58,8 @@ Feature work happens on short-lived branches (`feat/...`, `docs/...`, `ci/...`, 
 
 ## Not done yet (before production)
 
-- **Known accounting defects:** events that arrive out of order are dropped, and only one reversal per
-  order is recorded. Measured in [bench/README.md](bench/README.md).
+- **Known gaps:** events that arrive before the partner's signup are ignored, and months are not yet
+  marked as paid.
 - Rate limiting, audit logging, key rotation.
 - An ambassador dashboard UI (`/v1/me/statement` already returns what it needs).
 - Fraud checks: self-referral and duplicate-business detection.

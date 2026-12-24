@@ -5,6 +5,9 @@
 - **Breaking:** runs on PostgreSQL; `DATABASE_URL` replaces `REFERRAL_DB`. SQLite data is not imported.
 - Versioned SQL migrations and pooled connections
 - Delivery fault simulator, independent commission oracle and recorded benchmarks
+- **Breaking:** early events answer `pending`; conflicting retries answer `409`
+- Event inbox with optional `event_id`, and several partial refunds per order
+- Fixed: lost out-of-order events, duplicate approvals and errors on simultaneous signups
 
 ## 0.2.0
 
