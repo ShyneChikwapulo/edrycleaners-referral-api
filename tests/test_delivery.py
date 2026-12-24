@@ -71,3 +71,28 @@ def test_simultaneous_approvals_approve_once(client):
             signup(client, code, ref=f"p{i}")
             replies = list(pool.map(lambda _: approve(client, ref=f"p{i}"), range(8)))
             assert [r.json()["outcome"] for r in replies].count("approved") == 1
+
+
+def test_refunds_never_exceed_the_order(client):
+    partner(client)
+    order(client, "O1", 10000, AT)
+    refund(client, "O1", event_id="r1", platform_revenue_reversed_cents=9000)
+    refund(client, "O1", event_id="r2", platform_revenue_reversed_cents=9000)
+    assert ledger_total() == 0
+
+
+def test_reversals_round_on_the_cumulative_refund(client):
+    partner(client)
+    order(client, "O1", 1999, AT)
+    refund(client, "O1", event_id="r1", platform_revenue_reversed_cents=5)
+    refund(client, "O1", event_id="r2", platform_revenue_reversed_cents=5)
+    assert ledger_total() == 198
+
+
+def test_an_event_id_cannot_be_reused_for_another_partner(client):
+    amb = partner(client)
+    signup(client, amb["code"], ref="other")
+    approve(client, ref="other")
+    order(client, "O1", 10000, AT)
+    refund(client, "O1", event_id="r1")
+    assert refund(client, "O1", ref="other", event_id="r1").status_code == 409
