@@ -8,6 +8,8 @@
 - **Breaking:** early events answer `pending`; conflicting retries answer `409`
 - Event inbox with optional `event_id`, and several partial refunds per order
 - Fixed: lost out-of-order events, duplicate approvals and errors on simultaneous signups
+- **Breaking, security:** signatures now cover the time, method and path, and need `X-Timestamp`.
+  Previously a captured signed order could be replayed as a full refund
 
 ## 0.2.0
 
