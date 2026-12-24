@@ -5,9 +5,6 @@ import pytest
 
 from tests.helpers import ADMIN, approve, ledger_total, make_amb, order, refund, signup
 
-# Not built yet. Strict: the suite fails once these pass, so the marker has to be removed.
-pytestmark = pytest.mark.xfail(strict=True, reason="needs payout runs")
-
 
 @pytest.fixture()
 def partner(client):
@@ -26,6 +23,7 @@ def report(client, month):
 
 def test_months_follow_south_african_time(partner):
     order(partner, "O1", 10000, "2026-01-31T22:30:00Z")  # 00:30 on 1 February in Johannesburg
+    assert report(partner, "2026-01")["total_cents"] == 0
     assert report(partner, "2026-02")["total_cents"] == 1000
 
 

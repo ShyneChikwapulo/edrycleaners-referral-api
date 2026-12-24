@@ -10,6 +10,9 @@
 - Fixed: lost out-of-order events, duplicate approvals and errors on simultaneous signups
 - **Breaking, security:** signatures now cover the time, method and path, and need `X-Timestamp`.
   Previously a captured signed order could be replayed as a full refund
+- Payout runs: close a month, pay late entries in the next run, carry negative balances forward
+- **Breaking:** months use South African time; report totals are never negative and open months
+  include earlier unpaid entries
 
 ## 0.2.0
 
