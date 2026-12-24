@@ -1,12 +1,7 @@
 """Money must be right however events arrive: repeated, reordered, conflicting or simultaneous."""
 from concurrent.futures import ThreadPoolExecutor
 
-import pytest
-
 from tests.helpers import approve, ledger_total, make_amb, order, refund, signup
-
-# Known defects. Strict: the suite fails once these pass, so the marker has to be removed.
-pytestmark = pytest.mark.xfail(strict=True, reason="needs event identity and an inbox")
 
 AT = "2026-02-01T10:00:00Z"
 

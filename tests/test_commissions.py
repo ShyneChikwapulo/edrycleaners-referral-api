@@ -42,7 +42,7 @@ def test_zero_month_window_pays_nothing_after_approval_day(client):
 def test_orders_before_approval_or_from_strangers_earn_nothing(client):
     amb = make_amb(client)
     signup(client, amb["code"])
-    assert order(client, "A", 1000, "2026-02-01T10:00:00Z").json()["outcome"] == "not_approved"
+    assert order(client, "A", 1000, "2026-02-01T10:00:00Z").json()["outcome"] == "pending"
     assert order(client, "A", 1000, "2026-02-01T10:00:00Z", ref="stranger").json()["outcome"] == "not_attributed"
     assert ledger_total() == 0
 

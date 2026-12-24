@@ -35,15 +35,17 @@ def attribute(body: AttributeIn, conn: Connection = Depends(get_conn)):
     amb = ambassador_by_code(conn, body.code)
     if not amb:
         raise HTTPException(404, "Unknown or inactive referral code")
-    existing = referral_for(conn, body.referee_type, body.referee_ref)
-    if existing:
-        return {"attributed": existing["ambassador_id"] == amb["id"], "already_attributed": True,
-                "referral_id": existing["id"], "status": existing["status"]}
     with conn.transaction():
         cur = conn.execute(
             """INSERT INTO referrals (ambassador_id, referee_type, referee_ref, referee_name, signed_up_at)
-               VALUES (%s, %s, %s, %s, %s) RETURNING id""",
+               VALUES (%s, %s, %s, %s, %s)
+               ON CONFLICT (referee_type, referee_ref) DO NOTHING RETURNING id""",
             (amb["id"], body.referee_type, body.referee_ref, body.referee_name, now_utc()),
         )
-        referral_id = cur.fetchone()["id"]
-    return {"attributed": True, "already_attributed": False, "referral_id": referral_id, "status": "signed_up"}
+        created = cur.fetchone()
+    if created:
+        return {"attributed": True, "already_attributed": False, "referral_id": created["id"],
+                "status": "signed_up"}
+    existing = referral_for(conn, body.referee_type, body.referee_ref)
+    return {"attributed": existing["ambassador_id"] == amb["id"], "already_attributed": True,
+            "referral_id": existing["id"], "status": existing["status"]}
