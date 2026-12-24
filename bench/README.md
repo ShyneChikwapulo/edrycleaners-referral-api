@@ -50,3 +50,17 @@ Wrong balances are identical in every scenario. **The port made this workload sl
 A `SELECT 1` from the Mac took about 1.25 ms (measured by hand, raw output not kept). A commission
 event makes about five round trips, which is consistent with the 6.4 ms gap at one sender.
 The 8-sender SQLite run is far below the 3-run baseline, so that pair is not a reliable comparison.
+
+## Event inbox
+
+Same workload and seed. All five scenarios ended with **0 of 500 partners wrong** in all three runs.
+
+| Mixed scenario, median of 3 | Partners wrong | Events/s | p50 ms | p95 ms | p99 ms |
+|---|---|---|---|---|---|
+| SQLite baseline | 224 | 328.4 | 22.5 | 37.3 | 67.7 |
+| PostgreSQL port | 224 | 169.2 | 44.3 | 72.7 | 116.9 |
+| Event inbox | 0 | 118.8 | 65.2 | 102.1 | 158.3 |
+
+Correctness cost throughput: an order event now makes about ten database round trips, up from five.
+Not covered: events arriving before signup, and same-partner concurrency (tested in
+`tests/test_delivery.py`, not simulated).

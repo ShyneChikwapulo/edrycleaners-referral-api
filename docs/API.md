@@ -9,8 +9,12 @@ Interactive docs are served by the app itself: `/docs` (Swagger UI) and `/openap
   When an event omits its timestamp, "now" is used.
 - **Partners** are identified by `referee_type` (`provider` or `driver`) plus `referee_ref`, the partner's id
   in the E Dry Cleaners system (any string).
-- **Idempotent events.** Every event can be retried. A repeat answers `200` with `"outcome": "duplicate"`
-  and changes nothing, so the app can use at-least-once delivery.
+- **Idempotent events.** Send a unique `event_id` (1 to 200 characters) with every event. A redelivery
+  changes nothing. Without an `event_id`, events with identical contents count as one, so two equal part
+  refunds need either ids or different `refunded_at` values.
+- **Early events** answer `pending`. They are stored and applied when the event they depend on arrives.
+- **Conflicts** answer `409`: an `event_id` reused with different contents, or an `order_ref` reported
+  again with different revenue.
 - **Business outcomes are `200`.** "Not referred", "outside the window" and similar come back as
   `200 {"outcome": ...}` so a webhook queue never retries them forever. Only malformed or unauthorised
   requests return `4xx`.
@@ -119,19 +123,20 @@ Send for **every** completed order. Only referred, approved partners earn.
   "platform_revenue_cents": 4500, "completed_at": "2026-02-10T10:00:00Z" }
 ```
 
-Outcomes: `credited` (with `commission_cents`), `duplicate`, `not_attributed`, `not_approved`, `outside_window`.
-`order_ref` must be unique per order; it is what makes retries safe.
+Outcomes: `credited` (with `commission_cents`), `duplicate`, `pending` (partner not approved yet),
+`not_attributed`, `outside_window`. `order_ref` must be unique per order.
 
 ### `POST /v1/events/order-refunded`
-Claw back commission. Omit `platform_revenue_reversed_cents` for a full reversal. A reversal can never
-exceed what was paid for that order.
+Claw back commission, in full or in several parts. Omit `platform_revenue_reversed_cents` to reverse
+everything left. Reversals round down on the cumulative refund and never exceed what was paid.
 
 ```json
 { "referee_type": "provider", "referee_ref": "prov-101", "order_ref": "EDC-10272",
   "platform_revenue_reversed_cents": 2250, "refunded_at": "2026-02-12T08:00:00Z" }
 ```
 
-Outcomes: `reversed` (with `reversal_cents`), `duplicate`, `not_attributed`, `no_commission_to_reverse`.
+Outcomes: `reversed` (with `reversal_cents`), `duplicate`, `pending` (order not credited yet),
+`not_attributed`, `no_commission_to_reverse`.
 
 ## Ambassador (`X-Ambassador-Token`)
 
@@ -147,8 +152,8 @@ When `WEBHOOK_SECRET` is set, every `POST` from the E Dry Cleaners backend must 
 X-Signature: sha256=<hex HMAC-SHA256 of the raw request body, keyed with WEBHOOK_SECRET>
 ```
 
-Sign the exact bytes you send. Reads (`GET`) and admin calls don't need it. Replaying a captured request
-is harmless because every event is idempotent.
+Sign the exact bytes you send. Reads (`GET`) and admin calls don't need it. **Known weakness:** the signature does not
+cover the endpoint or a timestamp, so a captured request can be replayed to a different event endpoint.
 
 ```bash
 BODY='{"referee_type":"provider","referee_ref":"prov-101"}'

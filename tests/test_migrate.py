@@ -28,7 +28,7 @@ def table(conn, name):
 
 
 def test_migrations_apply_exactly_once(conn):
-    assert migrate(conn) == ["001_initial.sql"]
+    assert migrate(conn) == ["001_initial.sql", "002_event_inbox.sql"]
     assert migrate(conn) == []
     assert all(table(conn, t) for t in ("ambassadors", "referrals", "ledger"))
 

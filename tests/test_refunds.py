@@ -38,5 +38,5 @@ def test_retrying_a_refund_is_a_no_op(client):
 
 def test_refund_for_unknown_order_or_partner(client):
     setup_two_orders(client)
-    assert refund(client, "EDC-999").json() == {"outcome": "no_commission_to_reverse"}
+    assert refund(client, "EDC-999").json() == {"outcome": "pending"}
     assert refund(client, "EDC-1", ref="stranger").json() == {"outcome": "not_attributed"}
