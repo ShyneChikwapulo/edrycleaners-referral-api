@@ -24,9 +24,11 @@ json_field() {  # json_field <field>   (reads JSON on stdin)
 }
 
 post_app() {  # post_app <path> <json-body>; signs the body when WEBHOOK_SECRET is set
-  local sig=()
+  local sig=() ts
   if [ -n "${WEBHOOK_SECRET:-}" ]; then
-    sig=(-H "X-Signature: sha256=$(printf '%s' "$2" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | awk '{print $NF}')")
+    ts=$(date +%s)
+    sig=(-H "X-Timestamp: $ts" -H "X-Signature: sha256=$(printf '%s\nPOST\n%s\n%s' "$ts" "$1" "$2" \
+      | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | awk '{print $NF}')")
   fi
   curl -s -X POST "$BASE$1" -H "X-API-Key: $APP_KEY" -H "$JSON" ${sig[@]+"${sig[@]}"} -d "$2"
 }

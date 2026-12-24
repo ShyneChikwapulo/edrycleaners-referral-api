@@ -28,7 +28,7 @@ Interactive docs are served by the app itself: `/docs` (Swagger UI) and `/openap
 | `X-API-Key` | E Dry Cleaners backend | code validation, attribution, events |
 | `X-Admin-Key` | Founder / admin | create ambassadors, list, payouts |
 | `X-Ambassador-Token` | One ambassador | their own statement |
-| `X-Signature` | E Dry Cleaners backend | optional HMAC on state-changing app calls (see below) |
+| `X-Signature`, `X-Timestamp` | E Dry Cleaners backend | optional HMAC on state-changing app calls (see below) |
 
 Keys come from the environment (`APP_API_KEY`, `ADMIN_API_KEY`). The defaults (`dev-app-key`,
 `dev-admin-key`) are for local development only. Set real values before deploying.
@@ -149,18 +149,23 @@ the earnings and `total_cents`. Referrals are always listed in full.
 When `WEBHOOK_SECRET` is set, every `POST` from the E Dry Cleaners backend must include
 
 ```
-X-Signature: sha256=<hex HMAC-SHA256 of the raw request body, keyed with WEBHOOK_SECRET>
+X-Timestamp: <current Unix time in seconds>
+X-Signature: sha256=<hex HMAC-SHA256, keyed with WEBHOOK_SECRET, of the message below>
 ```
 
-Sign the exact bytes you send. Reads (`GET`) and admin calls don't need it. **Known weakness:** the signature does not
-cover the endpoint or a timestamp, so a captured request can be replayed to a different event endpoint.
+The message is the timestamp, `POST`, the path and the exact body bytes, separated by newlines.
+Requests more than 5 minutes old or early are refused, so sign again on every retry and keep the
+sender's clock synchronised. A replay to the same endpoint inside that window changes nothing.
+Reads (`GET`) and admin calls don't need a signature.
 
 ```bash
 BODY='{"referee_type":"provider","referee_ref":"prov-101"}'
-SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | awk '{print $NF}')
+TS=$(date +%s)
+SIG=$(printf '%s\nPOST\n%s\n%s' "$TS" /v1/events/approved "$BODY" \
+  | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | awk '{print $NF}')
 curl -X POST http://localhost:8000/v1/events/approved \
   -H "X-API-Key: $APP_API_KEY" -H "Content-Type: application/json" \
-  -H "X-Signature: sha256=$SIG" -d "$BODY"
+  -H "X-Timestamp: $TS" -H "X-Signature: sha256=$SIG" -d "$BODY"
 ```
 
 ## Integration checklist for the E Dry Cleaners backend
