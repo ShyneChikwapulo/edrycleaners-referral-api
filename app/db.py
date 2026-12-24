@@ -41,6 +41,15 @@ def close_pool() -> None:
         _pool = None
 
 
+def is_reachable() -> bool:
+    try:
+        with _pool.connection(timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
 def get_conn() -> Iterator[psycopg.Connection]:
     """FastAPI dependency: one pooled connection per request."""
     with _pool.connection() as conn:

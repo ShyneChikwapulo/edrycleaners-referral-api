@@ -50,7 +50,15 @@ Keys come from the environment (`APP_API_KEY`, `ADMIN_API_KEY`). The defaults (`
 ## Meta
 
 ### `GET /health`
-`200 {"ok": true}`. No auth.
+`200 {"ok": true}` while the process is running. No auth.
+
+### `GET /ready`
+`200 {"ready": true}`, or `503` when the database is unreachable. No auth.
+
+### Logs
+One JSON line per request on stdout, plus one per event with its `event_id` and `outcome`. Every response
+carries `X-Request-ID`; send your own (up to 64 letters, digits, `.`, `_` or `-`) to trace a call across
+systems. Bodies, keys, referral codes and names are not logged, so don't put personal data in an id.
 
 ## Admin (`X-Admin-Key`)
 

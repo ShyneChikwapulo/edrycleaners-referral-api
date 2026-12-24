@@ -14,6 +14,7 @@
 - **Breaking:** months use South African time; report totals are never negative and open months
   include earlier unpaid entries
 - **Breaking, security:** refuses to start without real secrets unless `APP_ENV=development`
+- JSON request and event logs with `X-Request-ID`, and a `GET /ready` check
 
 ## 0.2.0
 
