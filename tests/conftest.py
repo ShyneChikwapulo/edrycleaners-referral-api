@@ -19,6 +19,7 @@ def client(database, monkeypatch):
     """Fresh database and default settings for every test."""
     for name in _ENV:
         monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("APP_ENV", "development")
     from app.main import app
 
     with TestClient(app) as c:

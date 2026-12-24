@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 
-from . import __version__
+from . import __version__, config
 from .db import close_pool, init_db, open_pool
 from .routers import admin, events, me, referrals, reports
 from .signing import require_signature
@@ -10,6 +10,7 @@ from .signing import require_signature
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
+    config.check()
     init_db()
     open_pool()
     try:
