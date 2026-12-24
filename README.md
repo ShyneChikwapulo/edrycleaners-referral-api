@@ -58,8 +58,8 @@ Feature work happens on short-lived branches (`feat/...`, `docs/...`, `ci/...`, 
 
 ## Not done yet (before production)
 
-- **Known gaps:** events that arrive before the partner's signup are ignored, and months are not yet
-  marked as paid.
+- **Known gaps:** events that arrive before the partner's signup are ignored, and a closed payout run
+  cannot be undone.
 - Rate limiting, audit logging, key rotation.
 - An ambassador dashboard UI (`/v1/me/statement` already returns what it needs).
 - Fraud checks: self-referral and duplicate-business detection.

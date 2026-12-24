@@ -42,8 +42,8 @@ Keys come from the environment (`APP_API_KEY`, `ADMIN_API_KEY`). The defaults (`
 - `window_months`: commission accrues only for orders completed from the approval date until that many
   calendar months later.
 - Refunds append negative `reversal` entries. Nothing in the ledger is ever edited or deleted.
-- An entry counts towards the month it happened in (`payout_month`). A reversal reduces the month it
-  occurs in, not the month of the original order.
+- An entry belongs to the month it happened in, in South African time (`payout_month`). A reversal
+  belongs to the month of the refund, not of the original order.
 
 ## Meta
 
@@ -74,8 +74,9 @@ Validation: `commission_bps` 0..10000, `window_months` 0..120, `bounty_cents` >=
 List ambassadors with `referrals` and `approved` counts.
 
 ### `GET /v1/payouts?month=YYYY-MM&format=json|csv`
-What each ambassador is owed for a month (pay by the 7th of the next month). Ambassadors with a net of
-zero are omitted.
+For a closed month, what the run paid. For an open month, what closing it now would pay, including
+anything earlier that is unpaid (pay by the 7th of the next month). `closed` says which it is.
+`total_cents` is never negative: a shortfall is `carried_out_cents` and reduces the next run.
 
 ```json
 { "month": "2026-02", "total_cents": 11000, "total": "R110.00",
@@ -83,7 +84,11 @@ zero are omitted.
     "bounty_cents": 10000, "commission_cents": 1000, "reversal_cents": 0, "total_cents": 11000 } ] }
 ```
 
-`format=csv` returns `ambassador,contact,code,bounty_zar,commission_zar,reversals_zar,total_zar`.
+`format=csv` returns `ambassador,contact,code,bounty_zar,commission_zar,reversals_zar,total_zar,carried_in_zar,carried_out_zar`.
+
+### `POST /v1/payouts/YYYY-MM/close`
+Records a finished month as paid and returns the same body. It cannot be undone, months close in order,
+and repeating it changes nothing. Entries that arrive late join the next run. It moves no money.
 
 ## E Dry Cleaners backend (`X-API-Key`, plus `X-Signature` if enabled)
 

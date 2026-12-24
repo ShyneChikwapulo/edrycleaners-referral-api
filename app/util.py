@@ -1,6 +1,9 @@
 import calendar
 from datetime import datetime, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
+
+BUSINESS_TZ = ZoneInfo("Africa/Johannesburg")
 
 
 def now_utc() -> datetime:
@@ -25,7 +28,7 @@ def parse(s: str) -> datetime:
 
 
 def month_of(dt: datetime) -> str:
-    return dt.strftime("%Y-%m")
+    return dt.astimezone(BUSINESS_TZ).strftime("%Y-%m")
 
 
 def add_months(dt: datetime, n: int) -> datetime:

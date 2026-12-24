@@ -16,8 +16,9 @@ def test_response_types_and_formats(client):
     [listed] = client.get("/v1/ambassadors", headers=ADMIN).json()
     assert (listed["active"], listed["referrals"], listed["approved"]) == (1, 1, 1)
 
+    client.post("/v1/payouts/2026-01/close", headers=ADMIN)  # the bounty
     report = client.get("/v1/payouts", params={"month": "2026-02"}, headers=ADMIN).json()
     assert type(report["total_cents"]) is int
     assert report["ambassadors"][0]["commission_cents"] == 450
     csv = client.get("/v1/payouts", params={"month": "2026-02", "format": "csv"}, headers=ADMIN).text
-    assert csv.splitlines()[1].endswith(",0.0,4.5,0.0,4.5")
+    assert csv.splitlines()[1].endswith(",0.0,4.5,0.0,4.5,0.0,0.0")
