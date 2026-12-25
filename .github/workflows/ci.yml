@@ -31,3 +31,14 @@ jobs:
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose --profile app up -d --build --wait
+      - run: bash demo.sh
+      - name: The bare image must refuse to start
+        run: timeout 30 docker run --rm edry-referral-api 2>&1 | grep "Refusing to start"
+      - if: failure()
+        run: docker compose --profile app logs

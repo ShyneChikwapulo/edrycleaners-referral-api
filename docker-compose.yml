@@ -14,5 +14,19 @@ services:
       test: ["CMD-SHELL", "pg_isready -U referral -d referral"]
       interval: 2s
       retries: 30
+  # The whole service: docker compose --profile app up -d --build --wait
+  api:
+    profiles: ["app"]
+    build: .
+    image: edry-referral-api
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql://referral:local-dev-only@db:5432/referral
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   pgdata:

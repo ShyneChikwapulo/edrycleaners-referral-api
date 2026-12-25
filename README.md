@@ -28,6 +28,14 @@ curl http://localhost:8000/health
 Open <http://localhost:8000/docs> for the interactive docs. Migrations run at startup;
 `docker compose down -v` deletes the local data.
 
+## Run everything in Docker
+
+    docker compose --profile app up -d --build --wait
+    bash demo.sh
+
+This uses development keys and listens only on your machine. The image itself sets no `APP_ENV`, so
+anywhere else it refuses to start without real secrets.
+
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |

@@ -1,0 +1,6 @@
+# Allow-list: nothing else can end up in the image (.env files, local databases, .git).
+*
+!requirements.txt
+!app
+!migrations
+**/__pycache__
