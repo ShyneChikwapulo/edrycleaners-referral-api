@@ -15,7 +15,6 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from .ledger import insert_entry
-from .repo import ambassador_by_id
 from .schemas import RefereeType
 from .util import add_months, now_utc, to_utc
 
@@ -62,24 +61,23 @@ def _approved(conn: Connection, ref: dict, event_id: str, body: ApprovedIn) -> d
     if ref["status"] == "approved":
         return {"outcome": "duplicate"}
     when = to_utc(body.approved_at)
-    amb = ambassador_by_id(conn, ref["ambassador_id"])
     conn.execute("UPDATE referrals SET status = 'approved', approved_at = %s WHERE id = %s", (when, ref["id"]))
     ref.update(status="approved", approved_at=when)
-    if amb["bounty_cents"] > 0:
-        insert_entry(conn, amb["id"], ref["id"], "bounty", amb["bounty_cents"], "", when, event_id)
-    return {"outcome": "approved", "bounty_cents": amb["bounty_cents"]}
+    if ref["bounty_cents"] > 0:
+        insert_entry(conn, ref["ambassador_id"], ref["id"], "bounty", ref["bounty_cents"], "", when,
+                     event_id)
+    return {"outcome": "approved", "bounty_cents": ref["bounty_cents"]}
 
 
 def _order_completed(conn: Connection, ref: dict, event_id: str, body: OrderCompletedIn) -> Optional[dict]:
     if ref["status"] != "approved":
         return None
-    amb = ambassador_by_id(conn, ref["ambassador_id"])
     when, approved_at = to_utc(body.completed_at), to_utc(ref["approved_at"])
-    if when < approved_at or when > add_months(approved_at, amb["window_months"]):
+    if when < approved_at or when > add_months(approved_at, ref["window_months"]):
         return {"outcome": "outside_window"}
-    revenue, rate = body.platform_revenue_cents, amb["commission_bps"]
+    revenue, rate = body.platform_revenue_cents, ref["commission_bps"]
     amount = revenue * rate // 10000
-    created = insert_entry(conn, amb["id"], ref["id"], "commission", amount, body.order_ref, when,
+    created = insert_entry(conn, ref["ambassador_id"], ref["id"], "commission", amount, body.order_ref, when,
                            event_id, revenue, rate)
     return {"outcome": "credited" if created else "duplicate", "commission_cents": amount}
 
@@ -155,21 +153,28 @@ def receive(conn: Connection, kind: str, body: EventIn) -> dict:
 
     with conn.transaction():
         ref = conn.execute(
-            "SELECT * FROM referrals WHERE referee_type = %s AND referee_ref = %s FOR UPDATE",
+            "SELECT r.*, a.commission_bps, a.window_months, a.bounty_cents"
+            " FROM referrals r JOIN ambassadors a ON a.id = r.ambassador_id"
+            " WHERE r.referee_type = %s AND r.referee_ref = %s FOR UPDATE OF r",
             (body.referee_type, body.referee_ref)).fetchone()
         if not ref:
             return {"outcome": "not_attributed"}  # nothing is stored about unreferred partners
 
-        stored = conn.execute("SELECT * FROM events WHERE event_id = %s", (event_id,)).fetchone()
+        # one read: this id, an earlier report of this order, and whether anything is waiting
+        seen = conn.execute(
+            "SELECT * FROM events WHERE event_id = %s OR (referral_id = %s"
+            " AND (status = 'pending' OR (kind = 'order_completed' AND order_ref = %s)))",
+            (event_id, ref["id"], order_ref)).fetchall()
+        mine = [row for row in seen if row["referral_id"] == ref["id"]]
+        stored = next((row for row in seen if row["event_id"] == event_id), None)
         if stored:
             if stored["fingerprint"] != fingerprint:
                 raise HTTPException(409, "event_id was already used for a different event")
             return _replay(stored)
 
         if kind == "order_completed":
-            other = conn.execute(
-                "SELECT payload FROM events WHERE referral_id = %s AND order_ref = %s"
-                " AND kind = 'order_completed' LIMIT 1", (ref["id"], order_ref)).fetchone()
+            other = next((row for row in mine
+                          if row["kind"] == "order_completed" and row["order_ref"] == order_ref), None)
             if other and other["payload"]["platform_revenue_cents"] != body.platform_revenue_cents:
                 raise HTTPException(409, "order_ref was already reported with different revenue")
 
@@ -183,5 +188,6 @@ def receive(conn: Connection, kind: str, body: EventIn) -> dict:
         result = _apply(conn, ref, kind, event_id, body)
         if result is None:
             return {"outcome": "pending"}
-        _drain(conn, ref)
+        if any(row["status"] == "pending" for row in mine):
+            _drain(conn, ref)
         return result
