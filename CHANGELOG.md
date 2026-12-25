@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 
 - **Breaking:** runs on PostgreSQL; `DATABASE_URL` replaces `REFERRAL_DB`. SQLite data is not imported.
 - Versioned SQL migrations and pooled connections
