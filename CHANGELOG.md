@@ -16,6 +16,7 @@
 - **Breaking, security:** refuses to start without real secrets unless `APP_ENV=development`
 - JSON request and event logs with `X-Request-ID`, and a `GET /ready` check
 - Docker image (non-root) and a CI job that builds it and runs the demo
+- An order event takes five SQL statements instead of eight
 
 ## 0.2.0
 

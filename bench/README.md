@@ -64,3 +64,17 @@ Same workload and seed. All five scenarios ended with **0 of 500 partners wrong*
 Correctness cost throughput: an order event now makes about ten database round trips, up from five.
 Not covered: events arriving before signup, and same-partner concurrency (tested in
 `tests/test_delivery.py`, not simulated).
+
+## Fewer round trips
+
+An order event went from eight SQL statements to five. Both sets of runs were made back to back on the
+same laptop (`results/trips-*`). Mixed scenario, median of 3:
+
+| | Events/s | p50 ms | p95 ms | p99 ms |
+|---|---|---|---|---|
+| Before | 114.2 | 66.8 | 110.8 | 171.0 |
+| After | 124.8 | 60.1 | 98.7 | 159.7 |
+
+No partner balance was wrong in any run. The before and after ranges do not overlap for events/s, p50
+or p95; they do for p99. The gain is much smaller than the cut in statements, so round trips are not
+the main cost under 8 concurrent senders. The cause has not been profiled.
