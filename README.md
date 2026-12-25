@@ -6,6 +6,10 @@ talks to it over HTTP. It needs no changes to the existing database.
 
 Full reference: [docs/API.md](docs/API.md). Release notes: [CHANGELOG.md](CHANGELOG.md).
 
+**Measured:** under injected duplicates, reordering and partial refunds, the first version got 224 of 500
+synthetic partners' balances wrong; this one gets none wrong. See the [case study](docs/CASE_STUDY.md),
+including what that cost in speed.
+
 ## Quickstart (macOS / Linux)
 
 ```bash
@@ -44,7 +48,7 @@ anywhere else it refuses to start without real secrets.
 | `DATABASE_URL` | the local Docker database | PostgreSQL connection URL |
 | `APP_API_KEY` | `dev-app-key` | Key for the E Dry Cleaners backend |
 | `ADMIN_API_KEY` | `dev-admin-key` | Key for admin endpoints |
-| `WEBHOOK_SECRET` | unset | When set, app POSTs must be HMAC-signed |
+| `WEBHOOK_SECRET` | unset | Required outside development; app POSTs must be HMAC-signed |
 | `DEFAULT_COMMISSION_BPS` | `1000` | Default commission (10%) of E Dry's revenue |
 | `DEFAULT_WINDOW_MONTHS` | `12` | Default commission window after approval |
 | `DEFAULT_BOUNTY_CENTS` | `0` | Default one-off bounty per approved referral |
@@ -53,7 +57,7 @@ The defaults for new ambassadors are negotiation placeholders, not recommendatio
 
 ## Design
 
-- Integer cents everywhere. The ledger is append-only: corrections are new rows.
+- Integer cents everywhere. The ledger is append-only by design: corrections are new rows.
 - Every event is stored in an inbox and applied once, in one transaction that locks the partner's row.
   Early events wait as `pending`.
 - First touch wins: a partner belongs to one ambassador for good.
@@ -69,9 +73,9 @@ Feature work happens on short-lived branches (`feat/...`, `docs/...`, `ci/...`, 
 
 - **Known gaps:** events that arrive before the partner's signup are ignored, and a closed payout run
   cannot be undone.
-- Rate limiting, audit logging, key rotation.
+- Rate limiting, key rotation, an admin audit trail and a data retention policy.
 - An ambassador dashboard UI (`/v1/me/statement` already returns what it needs).
 - Fraud checks: self-referral and duplicate-business detection.
 - Customer-referral rewards.
-- This service stores only names, contact details and ledger rows. It never touches the ID documents,
+- This service stores only names, contact details, partner and order references, events and ledger rows. It never touches the ID documents,
   police clearances or bank letters the main app collects, which keeps POPIA exposure low.
